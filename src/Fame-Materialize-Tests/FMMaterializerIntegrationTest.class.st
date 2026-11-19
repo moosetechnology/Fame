@@ -3,7 +3,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'materializer',
-		'packages'
+		'packages',
+		'metamodel'
 	],
 	#category : 'Fame-Materialize-Tests',
 	#package : 'Fame-Materialize-Tests'
@@ -13,52 +14,38 @@ Class {
 FMMaterializerIntegrationTest >> setUp [
 
 	super setUp.
-	materializer := FMMaterializer new
+	materializer := FMMaterializer new.
+	metamodel := FMMaterializerTestResource new
+		             setUp;
+		             metamodel.
+	packages := metamodel packages.
+	packages do: [ :package |
+			package name: 'FMMaterializer' , package name.
+			package classes do: [ :type | type name: 'FMMaterializer' , type name ] ]
 ]
 
 { #category : 'running' }
 FMMaterializerIntegrationTest >> tearDown [
 
-	packages do: [ :package |
-			[ package asPackage removeFromSystem ]
-				on: Error
-				do: [ ] ].
-	super tearDown
+	[
+		packages do: [ :package |
+			(package name asPackageIfAbsent: [ nil ]) ifNotNil: [ :implementation | implementation removeFromSystem ] ] ] ensure: [
+		super tearDown ]
 ]
 
-{ #category : 'running' }
-FMMaterializerIntegrationTest >> testFamixTest1Model [
+{ #category : 'tests' }
+FMMaterializerIntegrationTest >> testMaterializeModel [
 
-	| metamodel |
-	metamodel := FamixTest1Model resetMetamodel.
-	metamodel packages do: [ :namedElement |
-		namedElement name: 'FMMaterializer' , namedElement name ].
-	packages := metamodel packages.
-	packages do: [ :package |
-			package classes do: [ :class |
-				class name:
-					(package name , class name copyReplaceAll: '-' with: '') ] ].
-	self
-		shouldnt: [ FMMaterializer new materialize: metamodel ]
-		raise: Error
+	materializer materialize: metamodel.
+	self assert: (metamodel classes allSatisfy: [ :type | type implementingClass isNotNil ]).
+	self assert: (metamodel traits allSatisfy: [ :type | type implementingClass isTrait ])
 ]
 
-{ #category : 'running' }
-FMMaterializerIntegrationTest >> testFamixTest1ModelSamePackages [
+{ #category : 'tests' }
+FMMaterializerIntegrationTest >> testRoundTripPackages [
 
-	| metamodel materializedMetamodel |
-	metamodel := FamixTest1Model resetMetamodel.
-	metamodel packages do: [ :namedElement |
-		namedElement name: 'FMMaterializer' , namedElement name ].
-	packages := metamodel packages.
-	packages do: [ :package |
-			package classes do: [ :class |
-				class name:
-					(package name , class name copyReplaceAll: '-' with: '') ] ].
-	FMMaterializer new materialize: metamodel.
-	materializedMetamodel := FMMetaModelBuilder metamodelFromPackages:
-		             (metamodel packages collect: [ :fm3package |
-			              fm3package name asPackage ]).
-
-	self assert: materializedMetamodel packages size equals: metamodel packages size
+	| reconstructed |
+	materializer materialize: metamodel.
+	reconstructed := FMMetaModelBuilder metamodelFromPackages: (packages collect: [ :package | package name asPackage ]).
+	self assert: reconstructed packages size equals: packages size
 ]

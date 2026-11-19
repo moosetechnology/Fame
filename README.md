@@ -33,6 +33,17 @@ Note you can replace the #master by another branch such as #development or a tag
 
 ## Documentation
 
+### Materialize Pharo code
+
+An `FMMetaModel` can describe classes, traits, and properties before their Pharo
+implementations exist:
+
+```Smalltalk
+FMMaterializer new materialize: metamodel
+```
+
+The `Fame-Materialize` package provides this materializer. Famix specializes it
+to preserve its generation conventions and reconcile existing generated code.
 
 ### Export to mse
 

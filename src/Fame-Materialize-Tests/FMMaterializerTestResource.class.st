@@ -66,6 +66,12 @@ FMMaterializerTestResource >> defineRemoteClass [
 	remoteClass package: remotePackage
 ]
 
+{ #category : 'accessing' }
+FMMaterializerTestResource >> localPackage [
+
+	^ package
+]
+
 { #category : 'running' }
 FMMaterializerTestResource >> metamodel [
 
@@ -213,13 +219,11 @@ FMMaterializerTestResource >> superclass [
 { #category : 'running' }
 FMMaterializerTestResource >> tearDown [
 
-	[ 'Fame-Materialize-TestResource' asPackage removeFromSystem ]
-		on: Error
-		do: [ ].
-	[ self remotePackageName asPackage removeFromSystem ]
-		on: Error
-		do: [ ].
-	super tearDown
+	[
+		{
+			'Fame-Materialize-TestResource'.
+			self remotePackageName } do: [ :packageName |
+			(packageName asPackageIfAbsent: [ nil ]) ifNotNil: [ :package | package removeFromSystem ] ] ] ensure: [ super tearDown ]
 ]
 
 { #category : 'accessing' }

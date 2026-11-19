@@ -142,6 +142,12 @@ FM3Type >> propertyNamed: aString ifAbsent: aBlock [
 	^ aBlock value
 ]
 
+{ #category : 'private' }
+FM3Type >> resetPropertyCache [
+
+	cachedAllProperties := nil
+]
+
 { #category : 'accessing' }
 FM3Type >> traits [
 

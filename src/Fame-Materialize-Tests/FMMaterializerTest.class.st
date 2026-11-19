@@ -39,7 +39,7 @@ FMMaterializerTest >> testMaterializeClass [
 	| class |
 	class := FMMaterializerTestResource current clazz.
 	materializer materializeClass: class.
-	self assert: (Smalltalk globals includesKey: class name)
+	self assert: (self class environment includesKey: class name)
 ]
 
 { #category : 'tests' }
@@ -63,7 +63,7 @@ FMMaterializerTest >> testMaterializeClassComplexPropertyGetter [
 
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current
 		          relationClassToAnotherClass name.
@@ -82,7 +82,7 @@ FMMaterializerTest >> testMaterializeClassComplexPropertyGetterHasComment [
 
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current
 		          relationClassToAnotherClass name.
@@ -104,7 +104,7 @@ FMMaterializerTest >> testMaterializeClassComplexPropertyOneSlot [
 	materializer materializeClass:
 		FMMaterializerTestResource current anotherClass.
 
-	implementationClass := Smalltalk globals at:
+	implementationClass := self class environment at:
 		                       FMMaterializerTestResource current
 			                       anotherClass name.
 
@@ -124,7 +124,7 @@ FMMaterializerTest >> testMaterializeClassComplexPropertySlot [
 
 	materializer materializeClass: class.
 
-	implementationClass := Smalltalk globals at: class name.
+	implementationClass := self class environment at: class name.
 
 	self assert:
 		(implementationClass slots anySatisfy: [ :existingSlot |
@@ -142,7 +142,7 @@ FMMaterializerTest >> testMaterializeClassComplexPropertyWithoutOpposite [
 
 	materializer materializeClass: class.
 
-	implementationClass := Smalltalk globals at: class name.
+	implementationClass := self class environment at: class name.
 
 	self assert:
 		(implementationClass slots anySatisfy: [ :existingSlot |
@@ -160,7 +160,7 @@ FMMaterializerTest >> testMaterializeClassComplexRemotePropertyGetterPackage [
 
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current
 		          relationClassToRemoteClass name.
@@ -180,7 +180,7 @@ FMMaterializerTest >> testMaterializeClassComplexRemotePropertySetterPackage [
 
 	materializer materializeClass: class.
 
-	setter := (Smalltalk globals at: class name)
+	setter := (self class environment at: class name)
 	          >>
 		          FMMaterializerTestResource current
 			          relationClassToRemoteClass name asMutator.
@@ -201,7 +201,7 @@ FMMaterializerTest >> testMaterializeClassComplexRemotePropertySlot [
 	materializer materializeClass: class.
 
 	self assert:
-		((Smalltalk globals at: class name) slots noneSatisfy: [ :slot |
+		((self class environment at: class name) slots noneSatisfy: [ :slot |
 				 slot name
 				 = FMMaterializerTestResource current remoteNumberPropertyName ])
 ]
@@ -223,7 +223,7 @@ FMMaterializerTest >> testMaterializeClassPrimitiveObjectPropertyGetter [
 	
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >> #objectProperty.
 
 	self assert: (getter hasPragmaNamed: 'generated').
@@ -239,7 +239,7 @@ FMMaterializerTest >> testMaterializeClassPrimitiveObjectPropertySlot [
 
 	materializer materializeClass: class.
 
-	slot := (Smalltalk globals at: class name) slots detect: [ :s |
+	slot := (self class environment at: class name) slots detect: [ :s |
 		        s name = #objectProperty ].
 
 	self assert: slot isNotNil.
@@ -255,7 +255,7 @@ FMMaterializerTest >> testMaterializeClassPrimitivePropertyGetter [
 	
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >> FMMaterializerTestResource current propertyA name.
 
 	self assert: (getter hasPragmaNamed: 'generated').
@@ -271,7 +271,7 @@ FMMaterializerTest >> testMaterializeClassPrimitivePropertyGetterHasComment [
 
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >> FMMaterializerTestResource current propertyA name.
 
 	self
@@ -286,7 +286,7 @@ FMMaterializerTest >> testMaterializeClassPrimitivePropertySetter [
 	class := FMMaterializerTestResource current clazz.
 
 	materializer materializeClass: class.
-	setter := (Smalltalk globals at: class name)
+	setter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current propertyA name asMutator.
 	self assert: setter isNotNil.
@@ -302,7 +302,7 @@ FMMaterializerTest >> testMaterializeClassPrimitiveRemoteProperty [
 
 	materializer materializeClass: class.
 	self assert:
-		((Smalltalk globals at: class name) slots noneSatisfy: [ :slot |
+		((self class environment at: class name) slots noneSatisfy: [ :slot |
 				 slot name
 				 = FMMaterializerTestResource current remoteNumberPropertyName ])
 ]
@@ -315,7 +315,7 @@ FMMaterializerTest >> testMaterializeClassPrimitiveRemotePropertyGetter [
 
 	materializer materializeClass: class.
 
-	getter := (Smalltalk globals at: class name)
+	getter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current remoteNumberPropertyName.
 	self
@@ -332,7 +332,7 @@ FMMaterializerTest >> testMaterializeClassPrimitiveRemotePropertySetter [
 
 	materializer materializeClass: class.
 
-	setter := (Smalltalk globals at: class name)
+	setter := (self class environment at: class name)
 	          >>
 	          FMMaterializerTestResource current remoteNumberPropertyName
 		          asMutator.
@@ -350,10 +350,10 @@ FMMaterializerTest >> testMaterializeClassProperty [
 	
 	materializer materializeClass: class.
 	self
-		assert: (Smalltalk globals at: class name) slots anyOne name
+		assert: (self class environment at: class name) slots anyOne name
 		equals: FMMaterializerTestResource current propertyA name.
 	self
-		assert: (Smalltalk globals at: class name) slots anyOne class
+		assert: (self class environment at: class name) slots anyOne class
 		equals: FMProperty
 ]
 
@@ -365,7 +365,7 @@ FMMaterializerTest >> testMaterializeClassUseTrait [
 	
 	materializer materializeClass: class.
 	self
-		assert: (Smalltalk globals at: class name) traits anyOne name
+		assert: (self class environment at: class name) traits anyOne name
 		equals: FMMaterializerTestResource current trait name
 ]
 
@@ -377,9 +377,9 @@ FMMaterializerTest >> testMaterializeClassWithSuperClassReverseOrder [
 	superclass := FMMaterializerTestResource current superclass.
 	materializer materializeClass: class.
 	materializer materializeClass: superclass.
-	self assert: (Smalltalk globals includesKey: class name).
+	self assert: (self class environment includesKey: class name).
 	self
-		assert: (Smalltalk globals at: class name) superclass name
+		assert: (self class environment at: class name) superclass name
 		equals: superclass name
 ]
 
@@ -390,34 +390,30 @@ FMMaterializerTest >> testMaterializeClassWithSuperClassSimpleOrder [
 	class := FMMaterializerTestResource current clazz.
 	superclass := FMMaterializerTestResource current superclass.
 	class package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	superclass package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	materializer materializeClass: superclass.
 	materializer materializeClass: class.
-	self assert: (Smalltalk globals includesKey: class name).
+	self assert: (self class environment includesKey: class name).
 	self
-		assert: (Smalltalk globals at: class name) superclass name
+		assert: (self class environment at: class name) superclass name
 		equals: superclass name
 ]
 
 { #category : 'tests' }
 FMMaterializerTest >> testMaterializeClassWithoutPackage [
 
-	self
-		assertBlock: [
-				materializer materializeClass:
-					FMMaterializerTestResource current metamodel classes anyOne ]
-		raises: FMMaterializerNoPackageError
+	self should: [ materializer materializeClass: (FM3Class named: #ClassWithoutPackage) ] raise: FMMaterializerNoPackageError
 ]
 
 { #category : 'tests' }
 FMMaterializerTest >> testMaterializePackage [
 
 	materializer materializePackage:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	self packageOrganizer hasPackage:
-		FMMaterializerTestResource current metamodel packages anyOne name
+		FMMaterializerTestResource current localPackage name
 ]
 
 { #category : 'tests' }
@@ -426,15 +422,15 @@ FMMaterializerTest >> testMaterializePropertyOfSuperClass [
 	| class implementationClass |
 	class := FMMaterializerTestResource current clazz.
 	class package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	FMMaterializerTestResource current superclass package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 
 	materializer materializeClass:
 		FMMaterializerTestResource current superclass.
 	materializer materializeClass: class.
 
-	implementationClass := Smalltalk globals at:
+	implementationClass := self class environment at:
 		                       FMMaterializerTestResource current superclass
 			                       name.
 	self assert: (implementationClass slots anySatisfy: [ :existingSlot |
@@ -451,7 +447,7 @@ FMMaterializerTest >> testMaterializePropertyOfSuperClassReverseOrder [
 	materializer materializeClass:
 		FMMaterializerTestResource current superclass.
 
-	implementationClass := Smalltalk globals at:
+	implementationClass := self class environment at:
 		                       FMMaterializerTestResource current superclass
 			                       name.
 	self assert:
@@ -465,9 +461,9 @@ FMMaterializerTest >> testMaterializeTrait [
 	| trait |
 	trait := FMMaterializerTestResource current metamodel traits anyOne.
 	trait package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	materializer materializeTrait: trait.
-	self assert: (Smalltalk globals includesKey: trait name)
+	self assert: (self class environment includesKey: trait name)
 ]
 
 { #category : 'tests' }
@@ -481,12 +477,8 @@ FMMaterializerTest >> testMaterializeTraitHasAnnotationClassSide [
 
 { #category : 'tests' }
 FMMaterializerTest >> testMaterializeTraitWithoutPackage [
-	FMMaterializerTestResource current metamodel traits anyOne package: nil.
-	self
-		assertBlock: [
-				materializer materializeTrait:
-					FMMaterializerTestResource current metamodel traits anyOne ]
-		raises: FMMaterializerNoPackageError
+
+	self should: [ materializer materializeTrait: (FM3Trait named: #TraitWithoutPackage) ] raise: FMMaterializerNoPackageError
 ]
 
 { #category : 'tests' }
@@ -498,7 +490,7 @@ FMMaterializerTest >> testMaterializeTwicePropertyOnSuperclassAndClass [
 	materializer materializeClass:
 		FMMaterializerTestResource current superclass.
 	materializer materializeClass: class.
-	implementationClass := Smalltalk globals at:
+	implementationClass := self class environment at:
 		                       FMMaterializerTestResource current superclass
 			                       name.
 	
@@ -512,14 +504,14 @@ FMMaterializerTest >> testMaterializeTwicePropertyOnSuperclassAndClassReverseOrd
 	| class implementationClass |
 	class := FMMaterializerTestResource current clazz.
 	class package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	FMMaterializerTestResource current superclass package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	materializer materializeClass: class.
 	materializer materializeClass:
 		FMMaterializerTestResource current superclass.
 
-	implementationClass := Smalltalk globals at:
+	implementationClass := self class environment at:
 		                       FMMaterializerTestResource current superclass
 			                       name.
 	self assert:
@@ -542,7 +534,7 @@ FMMaterializerTest >> testMaterializeWithSuperClass [
 	| class |
 	class := FMMaterializerTestResource current metamodel classes anyOne.
 	class package:
-		FMMaterializerTestResource current metamodel packages anyOne.
+		FMMaterializerTestResource current localPackage.
 	materializer materializeClass: class.
-	self assert: (Smalltalk globals includesKey: class name)
+	self assert: (self class environment includesKey: class name)
 ]

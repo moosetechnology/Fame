@@ -149,6 +149,38 @@ FMMetaModelBuilder >> ensurePackage: name [
 				yourself ]
 ]
 
+{ #category : 'processing' }
+FMMetaModelBuilder >> extend: aMetamodel withPackages: packages [
+
+	| existingClasses describedPackages |
+	elements addAll: aMetamodel elements.
+	existingClasses := IdentitySet new.
+	(aMetamodel classes , aMetamodel traits) do: [ :type |
+		metaDict at: type fullName asString put: type.
+		type implementingClass ifNotNil: [ :implementation |
+			classDict at: implementation put: type.
+			existingClasses add: implementation ] ].
+	describedPackages := existingClasses collect: #package as: Set.
+	self implementingPackages: packages.
+	queue := (packages flatCollectAsSet: [ :package | package definedClasses select: #isMetamodelEntity ])
+		reject: [ :implementation |
+			(existingClasses includes: implementation) or: [
+				(describedPackages includes: implementation package) and: [
+					implementation metamodelDefinitionPragma method hasPragmaNamed: #generated ] ] ].
+	existingClasses do: [ :implementation |
+		implementation localMethods
+			select: [ :method |
+				(packages includes: method package) and: [
+					(method hasPragmaNamed: #generated) not and: [
+						((classDict at: implementation) properties anySatisfy: [ :property |
+							property implementingSelector = method selector ]) not ] ] ]
+			thenDo: [ :method | self processCompiledMethod: method ] ].
+	self run.
+	aMetamodel addAll: (elements reject: [ :element | aMetamodel elements includes: element ]).
+	aMetamodel updateCache.
+	^ aMetamodel
+]
+
 { #category : 'private' }
 FMMetaModelBuilder >> extractPackageFrom: method for: aFM3Element [
 	^ (method pragmaAt: #package:) ifNotNil: [ :p | packDict at: aFM3Element put: (p argumentAt: 1) ]
@@ -281,7 +313,6 @@ FMMetaModelBuilder >> processSlot: aSlot in: aClass [
 	prop := FM3Property named: aSlot name.
 	prop implementingSelector: aSlot name.
 	prop isMultivalued: aSlot isToMany.
-	self haltIf: [ prop name = #modelHasProperties ].
 
 	typeDict at: prop put: aSlot targetClass.
 	mmClassDict at: prop put: aClass.
@@ -357,7 +388,8 @@ FMMetaModelBuilder >> resolveObjectReferences [
 	traitsDict keysAndValuesDo: [ :class :traits | traits do: [ :t | (classDict at: t) addUser: class ] ].
 
 	" Fill in oppositelinks"
-	oppositeDict keysAndValuesDo: [ :prop :oppName | prop opposite: (prop type propertyNamed: oppName) ]
+	(oppositeDict keys sorted: #fullName ascending) do: [ :property |
+		property opposite: (property type propertyNamed: (oppositeDict at: property)) ]
 ]
 
 { #category : 'running' }
