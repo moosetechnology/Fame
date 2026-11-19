@@ -70,6 +70,24 @@ FMMetaModelBuilderTest >> testEmptyProcessor [
 ]
 
 { #category : 'tests' }
+FMMetaModelBuilderTest >> testExtendsDescriptionsWithoutRebuildingThem [
+
+	| metamodel description |
+	metamodel := FMMetaModel new.
+	description := FM3Class named: #ProjectedDummy.
+	description implementingClass: FMMetaModelBuilderTestDummy.
+	metamodel add: description.
+	self assertEmpty: description allProperties.
+	FMMetaModelBuilder new extend: metamodel withPackages: { FMMetaModelBuilderTestDummy package }.
+	self assert: (metamodel classes includes: description).
+	self assert: description name equals: #ProjectedDummy.
+	self assert: (description propertyNamed: #aPropertyName) implementingSelector equals: #simpleProperty.
+	self assert: description allProperties size equals: 1.
+	FMMetaModelBuilder new extend: metamodel withPackages: { FMMetaModelBuilderTestDummy package }.
+	self assert: description properties size equals: 1
+]
+
+{ #category : 'tests' }
 FMMetaModelBuilderTest >> testSimple [
 	| processor rep elements originalSize props mmClass |
 	processor := FMMetaModelBuilder new.

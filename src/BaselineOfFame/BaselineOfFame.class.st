@@ -26,6 +26,8 @@ BaselineOfFame >> baseline: spec [
 				spec requires:
 						#( 'TreeQuery' 'Iterators' 'PharoBackwardCompatibility' ) ];
 			package: 'Fame-Rules';
+			package: 'Fame-Materialize' with: [ spec requires: #( 'Fame-Core' ) ];
+			package: 'Fame-Materialize-Tests' with: [ spec requires: #( 'Fame-Materialize' ) ];
 			package: 'Fame-ImportExport'
 			with: [ spec requires: #( 'Fame-Core' 'Hashtable' ) ];
 			package: 'Fame-Example';
@@ -55,9 +57,9 @@ BaselineOfFame >> baseline: spec [
 		"Groups"
 		spec
 			group: 'Core'
-			with: #( 'Fame-Core' 'Fame-ImportExport' 'Fame-Rules' 'Fame-LazyRelations' );
+			with: #( 'Fame-Core' 'Fame-ImportExport' 'Fame-Rules' 'Fame-LazyRelations' 'Fame-Materialize' );
 			group: 'Deprecated' with: #( 'Core' 'Fame-Deprecated' );
-			group: 'Tests' with: #( 'Fame-Tests' 'Fame-LazyRelations-Tests' ) ]
+			group: 'Tests' with: #( 'Fame-Tests' 'Fame-LazyRelations-Tests' 'Fame-Materialize-Tests' ) ]
 ]
 
 { #category : 'dependencies' }

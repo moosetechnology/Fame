@@ -152,8 +152,10 @@ FMMetaModel >> traits [
 
 { #category : 'private' }
 FMMetaModel >> updateCache [
+
 	nameDict := (FM3Constant constants collect: [ :const | const name asString -> const ]) asDictionary.
 	typeDict := (FM3Constant constants collect: [ :const | const class -> const ]) asDictionary.
+	self classes , self traits do: #resetPropertyCache.
 	self elements do: [ :each | self updateCacheWith: each ]
 ]
 
