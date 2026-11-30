@@ -64,7 +64,7 @@ Thus, it should be safe to depend on a fixed major version and the floating tags
 
 | Version 	| Compatible Pharo versions 	|
 |-------------	|---------------------------	|
-| master      	| Pharo 80		|
+| master      	| Pharo 13, Pharo 14, Pharo 15		|
 
 ## Contact
 
