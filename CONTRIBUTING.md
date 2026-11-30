@@ -1,5 +1,11 @@
 # Contributing to Fame
 
+## Branches
+
+Fame has only one long-lived branch, `master`. It holds the code that we release, and it is the branch that pull requests target.
+
+Every change is made on a feature branch created from `master`, named after the change, for example `fix-default-value-export`. The feature branch is merged back into `master` through a pull request. We do not use a `development` branch anymore, so a pull request must not target it.
+
 ## Dependencies on floating versions
 
 Fame depends on other Pharo projects through Metacello baselines in `src/BaselineOfFame/BaselineOfFame.class.st`. Whenever a project provides one, we depend on a floating version rather than a branch or an exact version.
