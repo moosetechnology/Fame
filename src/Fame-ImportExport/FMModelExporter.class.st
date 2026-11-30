@@ -135,7 +135,7 @@ FMModelExporter >> indexOf: each [
 FMModelExporter >> initialize [
 
 	super initialize.
-	indexMap := IdentityHashTable new. "We use IdentityHashTable because it is more performant than IdentityDictionary for big collections."
+	indexMap := CTIdentityHashTable new. "We use CTIdentityHashTable because it is more performant than IdentityDictionary for big collections."
 	exportedEntities := IdentitySet new
 ]
 
