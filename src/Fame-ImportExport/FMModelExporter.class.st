@@ -99,19 +99,15 @@ FMModelExporter >> exportProperty: property for: anEntity [
 
 	printer inProperty: property name do: [
 		| values |
-
 		values := model get: property element: anEntity.
 
 		property isMultivalued ifTrue: [ printer beginMultivalue: property ].
 
 		(values reject: [ :value | value asString = 'unavailable' "value = MooseUnavailableMetric" ])
 			do: [ :each |
-				property type isPrimitive
+				(property type isPrimitive or: [ self isPrimitiveValue: each ])
 					ifTrue: [ printer primitive: each ]
-					ifFalse: [
-						(FM3Constant constants includes: each)
-							ifTrue: [ printer referenceName: each name ]
-							ifFalse: [ printer referenceNumber: (self indexOf: each) ] ] ]
+					ifFalse: [ (FM3Constant constants includes: each) ifTrue: [ printer referenceName: each name ] ifFalse: [ printer referenceNumber: (self indexOf: each) ] ] ]
 			separatedBy: [ printer printEntitySeparator ].
 
 		property isMultivalued ifTrue: [ printer endMultivalue: property ] ]
@@ -137,6 +133,13 @@ FMModelExporter >> initialize [
 	super initialize.
 	indexMap := IdentityHashTable new. "We use IdentityHashTable because it is more performant than IdentityDictionary for big collections."
 	exportedEntities := IdentitySet new
+]
+
+{ #category : 'private' }
+FMModelExporter >> isPrimitiveValue: aValue [
+	"A value of a property typed as an object is exported as a primitive when it is a plain value, and as a reference otherwise. Plain values are not exported as entities, so a reference to them would be dangling."
+
+	^ aValue == true or: [ aValue == false or: [ aValue isNumber or: [ aValue isString ] ] ]
 ]
 
 { #category : 'accessing' }

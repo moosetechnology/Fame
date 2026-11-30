@@ -69,6 +69,17 @@ FMExporterTest >> testExportedModelIsTheSameAsBeforeExport [
 ]
 
 { #category : 'tests' }
+FMExporterTest >> testJSONExportWritesDefaultValueAsPrimitive [
+
+	| printer lines |
+	printer := FMJSONPrinter onString.
+	FMMetaMetaModel default exportWithPrinter: printer.
+	lines := printer stream contents lines.
+	self assert: (lines anySatisfy: [ :line | line includesSubstring: '"defaultValue":false' ]).
+	self deny: (lines anySatisfy: [ :line | line includesSubstring: '"defaultValue":{' ])
+]
+
+{ #category : 'tests' }
 FMExporterTest >> testMSEExportWithWrongTypeRaiseError [
 	| printer model |
 	model := FMModel withMetamodel: FMEquationSystemExample createMetamodel.
