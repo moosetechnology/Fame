@@ -22,51 +22,31 @@ BaselineOfFame >> baseline: spec [
 
 		"Packages"
 		spec
-			package: 'Fame-Core' with: [
-				spec requires:
-						#( 'TreeQuery' 'Iterators' 'PharoBackwardCompatibility' ) ];
+			package: 'Fame-Core' with: [ spec requires: #( 'TreeQuery' 'Iterators' 'PharoBackwardCompatibility' ) ];
 			package: 'Fame-Rules';
-			package: 'Fame-ImportExport'
-			with: [ spec requires: #( 'Fame-Core' 'Hashtable' ) ];
+			package: 'Fame-ImportExport' with: [ spec requires: #( 'Fame-Core' 'ContainersHashTable' ) ];
 			package: 'Fame-Example';
-			package: 'Fame-Tests' with: [
-				spec requires:
-						#( 'Fame-Core' 'Fame-ImportExport' 'Fame-Example' 'Mocketry' ) ];
-			package: 'Fame-Deprecated'
-			with: [ spec requires: #( 'Fame-ImportExport' ) ].
+			package: 'Fame-Tests' with: [ spec requires: #( 'Fame-Core' 'Fame-ImportExport' 'Fame-Example' 'Mocketry' ) ];
+			package: 'Fame-Deprecated' with: [ spec requires: #( 'Fame-ImportExport' ) ].
 
 		"Lazyness"
-		spec
-			package: 'Fame-LazyRelations'
-			with: [ spec requires: #( 'Fame-Core' ) ].
-		spec
-			package: 'Fame-LazyRelations-Tests'
-			with: [ spec requires: #( 'Fame-LazyRelations' ) ].
+		spec package: 'Fame-LazyRelations' with: [ spec requires: #( 'Fame-Core' ) ].
+		spec package: 'Fame-LazyRelations-Tests' with: [ spec requires: #( 'Fame-LazyRelations' ) ].
 
-		spec for: #( #'pharo6.x' #'pharo7.x' #'pharo8.x' ) do: [
-			spec
-				package: 'Fame-GT'
-				with: [ spec requires: #( 'Fame-ImportExport' ) ] ].
-		spec for: (self pharoVersionsFrom: 9) do: [
-			spec
-				package: 'Fame-Inspection'
-				with: [ spec requires: #( 'Fame-Core' ) ] ].
+		spec for: #( #'pharo6.x' #'pharo7.x' #'pharo8.x' ) do: [ spec package: 'Fame-GT' with: [ spec requires: #( 'Fame-ImportExport' ) ] ].
+		spec for: (self pharoVersionsFrom: 9) do: [ spec package: 'Fame-Inspection' with: [ spec requires: #( 'Fame-Core' ) ] ].
 
 		"Groups"
 		spec
-			group: 'Core'
-			with: #( 'Fame-Core' 'Fame-ImportExport' 'Fame-Rules' 'Fame-LazyRelations' );
+			group: 'Core' with: #( 'Fame-Core' 'Fame-ImportExport' 'Fame-Rules' 'Fame-LazyRelations' );
 			group: 'Deprecated' with: #( 'Core' 'Fame-Deprecated' );
 			group: 'Tests' with: #( 'Fame-Tests' 'Fame-LazyRelations-Tests' ) ]
 ]
 
 { #category : 'dependencies' }
 BaselineOfFame >> hashtable: spec [
-	spec
-		baseline: 'Hashtable'
-		with: [ spec
-				loads: 'Core';
-				repository: 'github://pharo-contributions/Hashtable:v1.x.x/src' ]
+
+	spec baseline: 'ContainersHashTable' with: [ spec repository: 'github://pharo-containers/Containers-HashTable:v1.x.x/src' ]
 ]
 
 { #category : 'dependencies' }

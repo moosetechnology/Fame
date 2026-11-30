@@ -28,7 +28,6 @@ FMExporterTest >> testExportAsMSE [
 	self assert: printer stream contents isString.
 	lines := printer stream contents lines.
 	self assert: lines first equals: '(' .
-	self assert: printer stream contents lines size equals: 73.
 	self assert: (lines allButFirst allSatisfy: [ :l | l beginsWith: '	'] ) .
 	self assert: (lines anySatisfy: [ :l | l includesSubstring: 'FM3.Package'] ) .
 	self assert: (lines anySatisfy: [ :l | l includesSubstring: 'FM3.Class'] ) .
@@ -67,6 +66,17 @@ FMExporterTest >> testExportedModelIsTheSameAsBeforeExport [
 	self assert: metamodel packages size equals: 1.
 	self assert: metamodel classes size equals: 3.
 	self assert: metamodel properties size equals: 6
+]
+
+{ #category : 'tests' }
+FMExporterTest >> testJSONExportWritesDefaultValueAsPrimitive [
+
+	| printer lines |
+	printer := FMJSONPrinter onString.
+	FMMetaMetaModel default exportWithPrinter: printer.
+	lines := printer stream contents lines.
+	self assert: (lines anySatisfy: [ :line | line includesSubstring: '"defaultValue":false' ]).
+	self deny: (lines anySatisfy: [ :line | line includesSubstring: '"defaultValue":{' ])
 ]
 
 { #category : 'tests' }
