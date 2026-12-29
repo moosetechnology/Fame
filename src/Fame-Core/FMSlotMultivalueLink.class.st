@@ -5,6 +5,8 @@ Description
 I am a class meant to be used as an internal of a FMMany slot.
 
 I'll be wrapped by the slot and manage the content of the many slot.
+
+All new links share one empty internal array, because many links of a model stay empty. A link allocates its own array at the first addition.
 "
 Class {
 	#name : 'FMSlotMultivalueLink',
@@ -20,8 +22,9 @@ Class {
 
 { #category : 'instance creation' }
 FMSlotMultivalueLink class >> new [
+	"Many links of a model stay empty, so all new links share the literal empty array to save memory. This is safe because an array of size 0 cannot be written to: the collection allocates its own array at the first addition."
 
-	^ self new: 4
+	^ self basicNew setCollection: #(  )
 ]
 
 { #category : 'instance creation' }
