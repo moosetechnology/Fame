@@ -54,6 +54,23 @@ FMSlotMultivalueLinkTest >> testAddBeforeIndexOnEmptyLink [
 ]
 
 { #category : 'tests' }
+FMSlotMultivalueLinkTest >> testAddBeforeIndexUpdatesInverseSide [
+
+	| hero otherHero talisman |
+	hero := RPGLazyHero new.
+	otherHero := RPGLazyHero new.
+	talisman := RPGLazyTalisman new.
+	otherHero talismans add: talisman.
+	hero talismans add: RPGLazyTalisman new.
+
+	hero talismans add: talisman beforeIndex: 1.
+	self assert: talisman owner identicalTo: hero.
+	self assert: hero talismans size equals: 2.
+	self assert: hero talismans first identicalTo: talisman.
+	self assertEmpty: otherHero talismans
+]
+
+{ #category : 'tests' }
 FMSlotMultivalueLinkTest >> testAddDoesNotChangeOtherEmptyLinks [
 
 	| hero otherHero talisman otherTalisman |
@@ -70,6 +87,28 @@ FMSlotMultivalueLinkTest >> testAddDoesNotChangeOtherEmptyLinks [
 	self assert: otherHero talismans asArray equals: { otherTalisman }.
 	self assertEmpty: hero kills.
 	self assertEmpty: RPGLazyHero new talismans
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testAddExistingElementMovesIt [
+
+	| hero talismans |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 3) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+
+	hero talismans add: talismans first before: talismans last.
+	self assert: hero talismans asArray equals: {
+		talismans second.
+		talismans first.
+		talismans third }.
+
+	hero talismans addFirst: talismans third.
+	self assert: hero talismans asArray equals: {
+		talismans third.
+		talismans second.
+		talismans first }.
+	self assert: (hero talismans allSatisfy: [ :talisman | talisman owner == hero ])
 ]
 
 { #category : 'tests' }
@@ -90,6 +129,23 @@ FMSlotMultivalueLinkTest >> testAddFirstOnEmptyLink [
 ]
 
 { #category : 'tests' }
+FMSlotMultivalueLinkTest >> testAddFirstUpdatesInverseSide [
+
+	| hero otherHero talisman |
+	hero := RPGLazyHero new.
+	otherHero := RPGLazyHero new.
+	talisman := RPGLazyTalisman new.
+	otherHero talismans add: talisman.
+	hero talismans add: RPGLazyTalisman new.
+
+	hero talismans addFirst: talisman.
+	self assert: talisman owner identicalTo: hero.
+	self assert: hero talismans size equals: 2.
+	self assert: hero talismans first identicalTo: talisman.
+	self assertEmpty: otherHero talismans
+]
+
+{ #category : 'tests' }
 FMSlotMultivalueLinkTest >> testAddUpdatesInverseSide [
 
 	| hero dragon talisman |
@@ -100,6 +156,41 @@ FMSlotMultivalueLinkTest >> testAddUpdatesInverseSide [
 	hero kills add: dragon.
 	self assert: talisman owner identicalTo: hero.
 	self assert: dragon killedBy asArray equals: { hero }
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testAtPutUpdatesInverseSide [
+
+	| hero otherHero old new |
+	hero := RPGLazyHero new.
+	otherHero := RPGLazyHero new.
+	old := RPGLazyTalisman new.
+	new := RPGLazyTalisman new.
+	hero talismans add: old.
+	otherHero talismans add: new.
+
+	hero talismans at: 1 put: new.
+	self assert: old owner isNil.
+	self assert: new owner identicalTo: hero.
+	self assert: hero talismans asArray equals: { new }.
+	self assertEmpty: otherHero talismans
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testChangingACopyDoesNotChangeTheRelation [
+
+	| hero talismans |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 3) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+
+	hero talismans copy removeFirst.
+	hero talismans copy remove: talismans first.
+	hero talismans allButFirst removeLast.
+	(hero talismans first: 2) at: 1 put: RPGLazyTalisman new.
+	(hero talismans copyWith: RPGLazyTalisman new) removeAllSuchThat: [ :talisman | true ].
+	self assert: hero talismans asArray equals: talismans.
+	self assert: (talismans allSatisfy: [ :talisman | talisman owner == hero ])
 ]
 
 { #category : 'tests' }
@@ -166,6 +257,80 @@ FMSlotMultivalueLinkTest >> testEmptyLinksShareInternalArray [
 ]
 
 { #category : 'tests' }
+FMSlotMultivalueLinkTest >> testRemoveAllSuchThatUpdatesInverseSide [
+
+	| hero kept removed |
+	hero := RPGLazyHero new.
+	kept := RPGLazyTalisman new.
+	removed := RPGLazyTalisman new.
+	hero talismans
+		add: removed;
+		add: kept.
+
+	hero talismans removeAllSuchThat: [ :talisman | talisman == removed ].
+	self assert: removed owner isNil.
+	self assert: kept owner identicalTo: hero.
+	self assert: hero talismans asArray equals: { kept }
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testRemoveAtUpdatesInverseSide [
+
+	| hero talismans removed |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 3) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+
+	removed := hero talismans removeAt: 2.
+	self assert: removed identicalTo: (talismans at: 2).
+	self assert: removed owner isNil.
+	self assert: hero talismans asArray equals: (talismans copyWithout: removed)
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testRemoveDuplicatesKeepsInverseSide [
+
+	| hero talisman |
+	hero := RPGLazyHero new.
+	talisman := RPGLazyTalisman new.
+	hero talismans add: talisman.
+	FMShouldCheckForDuplicatedEntitiesInMultivalueLinks value: false during: [ hero talismans unsafeAdd: talisman ].
+	self assert: hero talismans size equals: 2.
+
+	hero talismans removeDuplicates.
+	self assert: hero talismans asArray equals: { talisman }.
+	self assert: talisman owner identicalTo: hero
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testRemoveFirstUpdatesInverseSide [
+
+	| hero talismans removed |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 3) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+
+	removed := hero talismans removeFirst.
+	self assert: removed identicalTo: (talismans at: 1).
+	self assert: removed owner isNil.
+	self assert: hero talismans asArray equals: (talismans copyWithout: removed)
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testRemoveLastUpdatesInverseSide [
+
+	| hero talismans removed |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 3) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+
+	removed := hero talismans removeLast.
+	self assert: removed identicalTo: (talismans at: 3).
+	self assert: removed owner isNil.
+	self assert: hero talismans asArray equals: (talismans copyWithout: removed)
+]
+
+{ #category : 'tests' }
 FMSlotMultivalueLinkTest >> testSetInverseSideOnEmptyLink [
 
 	| hero otherHero talisman |
@@ -175,4 +340,49 @@ FMSlotMultivalueLinkTest >> testSetInverseSideOnEmptyLink [
 	talisman owner: hero.
 	self assert: hero talismans asArray equals: { talisman }.
 	self assertEmpty: otherHero talismans
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testSwapKeepsInverseSide [
+
+	| hero first last |
+	hero := RPGLazyHero new.
+	first := RPGLazyTalisman new.
+	last := RPGLazyTalisman new.
+	hero talismans
+		add: first;
+		add: last.
+
+	hero talismans swap: 1 with: 2.
+	self assert: hero talismans asArray equals: {
+		last.
+		first }.
+	self assert: first owner identicalTo: hero.
+	self assert: last owner identicalTo: hero
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testUpdatesInverseSideWithManyToMany [
+
+	| hero otherHero dragon otherDragon |
+	hero := RPGLazyHero new.
+	otherHero := RPGLazyHero new.
+	dragon := RPGLazyDragon new.
+	otherDragon := RPGLazyDragon new.
+	hero kills addFirst: dragon.
+	otherHero kills add: dragon beforeIndex: 1.
+	self assert: dragon killedBy asArray equals: {
+		hero.
+		otherHero }.
+
+	hero kills addFirst: dragon.
+	self assert: hero kills asArray equals: { dragon }.
+	self assert: dragon killedBy asArray equals: {
+		hero.
+		otherHero }.
+
+	hero kills at: 1 put: otherDragon.
+	otherHero kills removeFirst.
+	self assertEmpty: dragon killedBy.
+	self assert: otherDragon killedBy asArray equals: { hero }
 ]
