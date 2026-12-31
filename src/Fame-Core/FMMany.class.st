@@ -25,6 +25,15 @@ FMMany >> add: newObject to: collectionOwner [
 	self hasInverse ifTrue: [ self addAssociationFrom: collectionOwner to: newObject ]
 ]
 
+{ #category : 'accessing' }
+FMMany >> compactValueOf: anObject [
+	"Free the space that the collection of anObject reserved to grow. I do not use #read: because it would load a lazy relation, which has nothing to free."
+
+	| value |
+	value := anObject instVarAt: index.
+	value class == FMSlotMultivalueLink ifTrue: [ value compact ]
+]
+
 { #category : 'initialization' }
 FMMany >> initialize: anObject [
 	self write: (FMSlotMultivalueLink on: anObject slot: self) to: anObject

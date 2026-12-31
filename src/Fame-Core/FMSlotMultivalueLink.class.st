@@ -7,6 +7,7 @@ I am a class meant to be used as an internal of a FMMany slot.
 I'll be wrapped by the slot and manage the content of the many slot.
 
 All new links share one empty internal array, because many links of a model stay empty. A link allocates its own array at the first addition.
+An array that grew has unused places at its end. `FMSlotMultivalueLink>>#compact` frees them, which is useful once a model is imported.
 "
 Class {
 	#name : 'FMSlotMultivalueLink',
@@ -20,11 +21,17 @@ Class {
 	#tag : 'Utilities'
 }
 
+{ #category : 'private' }
+FMSlotMultivalueLink class >> emptyArray [
+	"Many links of a model stay empty, so they all share this array to save memory. This is safe because an array of size 0 cannot be written to: the collection allocates its own array at the first addition."
+
+	^ #(  )
+]
+
 { #category : 'instance creation' }
 FMSlotMultivalueLink class >> new [
-	"Many links of a model stay empty, so all new links share the literal empty array to save memory. This is safe because an array of size 0 cannot be written to: the collection allocates its own array at the first addition."
 
-	^ self basicNew setCollection: #(  )
+	^ self basicNew setCollection: self emptyArray
 ]
 
 { #category : 'instance creation' }
@@ -69,6 +76,14 @@ FMSlotMultivalueLink >> byName: name ifPresent: aBlock ifAbsent: exceptionBlock 
 		  detect: [ :each | each name asString = name asString ]
 		  ifFound: aBlock
 		  ifNone: exceptionBlock
+]
+
+{ #category : 'private' }
+FMSlotMultivalueLink >> compact [
+	"Free the space that my array reserved to grow. If I am empty, I share the empty array again."
+
+	self isEmpty ifTrue: [ ^ self setCollection: self class emptyArray ].
+	lastIndex = array size ifFalse: [ super compact ]
 ]
 
 { #category : 'private' }

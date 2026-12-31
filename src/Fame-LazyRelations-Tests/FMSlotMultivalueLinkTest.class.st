@@ -10,6 +10,21 @@ Class {
 }
 
 { #category : 'tests' }
+FMSlotMultivalueLinkTest >> testAddAfterCompact [
+
+	| hero talismans lastTalisman |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 5) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+	hero talismans compact.
+
+	lastTalisman := RPGLazyTalisman new.
+	hero talismans add: lastTalisman.
+	self assert: hero talismans asArray equals: talismans asArray , { lastTalisman }.
+	self assert: lastTalisman owner identicalTo: hero
+]
+
+{ #category : 'tests' }
 FMSlotMultivalueLinkTest >> testAddAfterRemoveAll [
 
 	| hero firstTalisman secondTalisman |
@@ -85,6 +100,59 @@ FMSlotMultivalueLinkTest >> testAddUpdatesInverseSide [
 	hero kills add: dragon.
 	self assert: talisman owner identicalTo: hero.
 	self assert: dragon killedBy asArray equals: { hero }
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testCompact [
+
+	| hero talismans |
+	hero := RPGLazyHero new.
+	talismans := (1 to: 5) collect: [ :index | RPGLazyTalisman new ].
+	hero talismans addAll: talismans.
+	self assert: hero talismans capacity > 5.
+
+	hero talismans compact.
+	self assert: hero talismans capacity equals: 5.
+	self assert: hero talismans asArray equals: talismans asArray
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testCompactEmptiedLinkSharesInternalArray [
+
+	| hero talisman |
+	hero := RPGLazyHero new.
+	talisman := RPGLazyTalisman new.
+	hero talismans add: talisman.
+	hero talismans remove: talisman.
+
+	hero talismans compact.
+	self assertEmpty: hero talismans.
+	self assert: (hero talismans instVarNamed: #array) identicalTo: (RPGLazyHero new talismans instVarNamed: #array)
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testCompactValueOf [
+
+	| hero |
+	hero := RPGLazyHero new.
+	hero talismans addAll: ((1 to: 5) collect: [ :index | RPGLazyTalisman new ]).
+	(RPGLazyHero slotNamed: #talismans) compactValueOf: hero.
+	self assert: hero talismans capacity equals: 5
+]
+
+{ #category : 'tests' }
+FMSlotMultivalueLinkTest >> testCompactValueOfDoesNotLoadLazyRelation [
+
+	| hero isLoaded |
+	hero := RPGLazyHero new.
+	isLoaded := false.
+	FMLazyValue makeRelation: #talismans of: hero lazyUsing: [ :relation :entity |
+		isLoaded := true.
+		relation add: RPGLazyTalisman new ].
+	(RPGLazyHero slotNamed: #talismans) compactValueOf: hero.
+	self deny: isLoaded.
+	self assert: hero talismans size equals: 1.
+	self assert: isLoaded
 ]
 
 { #category : 'tests' }
